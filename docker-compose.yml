@@ -1,7 +1,7 @@
 name: erpnext-crm
 
 x-app-image: &app-image
-  image: ${CUSTOM_IMAGE:-ghcr.io/bhoopeshrk/erpnext-crm-deployment}:${CUSTOM_TAG:-latest}
+  image: ${CUSTOM_IMAGE:-ghcr.io/bhoopeshrk/erpnext-crm-deployment}:${CUSTOM_TAG:-sha-36258d4db6dd34c3123dc35f00adcc8df951cedb}
   pull_policy: always
   restart: unless-stopped
 
