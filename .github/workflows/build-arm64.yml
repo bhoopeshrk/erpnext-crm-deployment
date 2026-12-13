@@ -1,0 +1,66 @@
+name: Build and publish ARM64 image
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "apps.json"
+      - ".github/workflows/build-arm64.yml"
+      - "README.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: arm64-image-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - name: Checkout deployment configuration
+        uses: actions/checkout@v4
+
+      - name: Checkout pinned frappe_docker build definitions
+        uses: actions/checkout@v4
+        with:
+          repository: frappe/frappe_docker
+          ref: 630d41287eb4521db0df442e7801012873f42391
+          path: frappe_docker
+
+      - name: Set lowercase image name
+        id: image
+        shell: bash
+        run: echo "name=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push ARM64 image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./frappe_docker
+          file: ./frappe_docker/images/layered/Containerfile
+          platforms: linux/arm64
+          push: true
+          build-args: |
+            FRAPPE_BRANCH=v16.65.0
+          secret-files: |
+            apps_json=apps.json
+          tags: |
+            ${{ steps.image.outputs.name }}:latest
+            ${{ steps.image.outputs.name }}:sha-${{ github.sha }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.description=ERPNext 16.63.0 with Frappe CRM 16.8.0 (ARM64)
