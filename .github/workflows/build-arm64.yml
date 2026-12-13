@@ -54,7 +54,7 @@ jobs:
           platforms: linux/arm64
           push: true
           build-args: |
-            FRAPPE_BRANCH=v16.65.0
+            FRAPPE_BRANCH=version-16
           secret-files: |
             apps_json=apps.json
           tags: |
